@@ -19,7 +19,6 @@
 - 補充 1 : <br>
 **Mount Propagation 模式**需要修改成 `shared`，Container 裡面的 Root Mount 是 `private`，而 Node Exporter 要求 `HostToContainer（rshared or rslave）`，就可能發生報錯 `path "/" is mounted on "/" but it is not a shared or slave mount`
 <br>
-<br>
 
 - 補充 2 : <br>
 **K3s Server 是由 MiniStack 動態建立的獨立 Docker Sidecar Container**，不像 K3s Agent Node 是自定義 docker compose 建立，**這裡不深入研究探討如何將 MiniStack 動態建立的獨立 Docker Sidecar Container 的 Mount Propagation 模式修改成`shared`** (後面有機會再研究)
@@ -30,16 +29,19 @@
 K3s 內建 Rancher 的 Local Path Provisioner (`rancher.io/local-path`)，StorageClass：`local-path`，**Kubernetes 將動態 PV 建立工作交給 Local Path Provisioner Controller，主要是在 K3s Node 的 Linux 檔案系統建立目錄，再把目錄提供給 Pod 使用，StorageClass `local-path` 的 volumeBindingMode: WaitForFirstConsumer，讓 Scheduler 先決定 Pod 要在哪一個 Node 執行，再讓 Provisioner 在正確的 Node 建立 Volume**
 <br>
 <br>
+
 **4. ArgoCD**：<br>
 運行在Kubernetes 集群的 GitOps 持續部署(CD，Continuous Deployment)工具，**這邊使用 ArgoCD + GitHub Repository 來實踐GitOps，用 GitHub Repository 作為 "單一可信任資料來源(Single Source of Truth)" 進行管理和 DevOps 自動化部署工作流**
 <br>
 <br>
+
 **5. ArgoCD Multi-Source模式**：<br>
 將 Source 1：Helm Chart Repository 和 Source 2：Helm Values Repository 等不同 Repository 的資料組合起來，產生 Kubernetes Manifests，最後透過 Sync 部署至 Kubernetes Cluster
 <br>
 <br>
-**6. 多 Repo 架構**：
 
+
+**6. 多 Repo 架構**：<br>
 - Repo A：`argocd-config` — 中央管理層 GitOps Control Plane，Application / ApplicationSet 負責聲明部署什麼、部署到哪裡、使用哪個版本，AppProject 負責管理權限範圍。
 
 - Repo B、C、D...：各微服務 Repository — 各團隊負責應用服務、代碼、Dockerfile、Kubernetes Manifests，以及鏡像image版本等。
